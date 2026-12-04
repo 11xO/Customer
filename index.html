@@ -1626,6 +1626,23 @@ function getOrderStatus(order){
     return [status||'غير محدد','#94a3b8'];
 }
 
+function normalizeAreaName(value){
+    return String(value ?? '').trim();
+}
+
+function orderMatchesActiveArea(order){
+    if(!activeArea) return true;
+    const areaValues = [
+        order?.customerArea,
+        order?.area,
+        order?.areaName,
+        order?.region
+    ].map(normalizeAreaName).filter(Boolean);
+    if(areaValues.length===0) return true;
+    const activeName = normalizeAreaName(activeArea);
+    return areaValues.some(value=>normalizeAreaName(value)===activeName);
+}
+
 let dailyOrdersCache = {};
 
 function closeOrderDetails(){
@@ -3056,7 +3073,7 @@ function getShippingByTab(){
         const o = ordersCache[id];
         if(!o) return;
         if(!o.isShipping) return;
-        if(o.customerArea !== activeArea) return;
+        if(!orderMatchesActiveArea(o)) return;
         const tab = currentShippingTab;
         const status = o.status||'';
         if(tab==='new'){
@@ -3434,11 +3451,14 @@ function loadDailyOrders(){
         const orders = [];
         snap.forEach(c=>{
             const order = c.val();
-            if(order?.customerArea===activeArea && order.status!=='archived' && !order.isShipping){
+            if(orderMatchesActiveArea(order) && order.status!=='archived' && !order.isShipping){
                 orders.push({id:c.key,...order});
             }
         });
-        orders.sort((a,b)=>getOrderTimestamp(b)-getOrderTimestamp(a));
+        orders.sort((a,b)=>{
+            const timestampDiff=getOrderTimestamp(b)-getOrderTimestamp(a);
+            return timestampDiff || String(b.id).localeCompare(String(a.id));
+        });
         dailyOrdersCache = Object.fromEntries(orders.map(order=>[order.id,order]));
         let html = '';
         orders.forEach(o=>{
@@ -3465,7 +3485,7 @@ function loadDiscountsSummary(){
         let html = '';
         snap.forEach(c=>{
             const o = c.val();
-            if(o.customerArea !== activeArea) return;
+            if(!orderMatchesActiveArea(o)) return;
             if(o.hasDiscount !== true) return;
             if(o.status==='archived') return;
             const amount = Number(o.discountAmount)||0;
@@ -3512,12 +3532,15 @@ function loadDashboardStats(){
         let recentCount = 0;
         const allOrders = [];
         snap.forEach(c=>allOrders.push({ id:c.key, ...c.val() }));
-        allOrders.sort((a,b)=>getOrderTimestamp(b)-getOrderTimestamp(a));
+        allOrders.sort((a,b)=>{
+            const timestampDiff=getOrderTimestamp(b)-getOrderTimestamp(a);
+            return timestampDiff || String(b.id).localeCompare(String(a.id));
+        });
         allOrders.forEach(order=>{
             if(order.status!=='archived') dailyOrdersCache[order.id]=order;
         });
         allOrders.forEach(o=>{
-            if(o.customerArea !== activeArea) return;
+            if(!orderMatchesActiveArea(o)) return;
             if(o.status==='archived') return;
             if(getOrderTimestamp(o) >= todayTime) todayOrders++;
             if(o.status==='completed'){ completed++; }
