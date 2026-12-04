@@ -4,6 +4,10 @@
 <meta charset="UTF-8">
 <title>تحكم TEER</title>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="description" content="لوحة تحكم TEER لإدارة الطلبات والمناطق والسائقين والمنتجات">
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
 <meta name="theme-color" content="#8b5cf6">
 <script>
 document.documentElement.dataset.theme =
@@ -104,6 +108,11 @@ body{
   min-height:100vh;
   overflow-x:hidden;
 }
+html{scroll-behavior:smooth}
+button,a,input,select,textarea{-webkit-tap-highlight-color:transparent}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{
+  outline:2px solid var(--primary);outline-offset:2px;
+}
 .app-layout{display:flex;min-height:100vh}
 
 /* INSTALL BANNER */
@@ -132,7 +141,7 @@ body{
 .sidebar::-webkit-scrollbar{width:6px}
 .sidebar::-webkit-scrollbar-thumb{background:rgba(139,92,246,.3);border-radius:10px}
 .sidebar-header{
-  padding:24px 20px;
+  padding:18px 20px;
   border-bottom:1px solid var(--glass-border);
   display:flex;align-items:center;gap:12px;
 }
@@ -161,6 +170,19 @@ body{
   display:flex;justify-content:space-between;align-items:center;
 }
 .sidebar-nav{padding:15px 12px;flex:1}
+.nav-search{
+  position:relative;margin:0 4px 10px;
+}
+.nav-search i{
+  position:absolute;right:13px;top:50%;transform:translateY(-50%);
+  color:var(--text-muted);font-size:12px;
+}
+.nav-search input{
+  margin:0!important;padding:9px 36px 9px 10px!important;
+  height:38px;font-size:12px!important;border-radius:10px!important;
+  background:rgba(10,15,28,.55)!important;
+}
+.nav-item.is-hidden{display:none}
 .nav-section-title{
   font-size:10px;color:var(--text-muted);font-weight:700;
   padding:12px 10px 6px;text-transform:uppercase;letter-spacing:1px;
@@ -189,10 +211,14 @@ body{
   margin-right:var(--sidebar-w);
   flex:1;padding:20px 30px;
   min-height:100vh;width:calc(100% - var(--sidebar-w));
+  position:relative;
 }
 .topbar{
   display:flex;justify-content:space-between;align-items:center;
-  margin-bottom:25px;flex-wrap:wrap;gap:15px;
+  margin-bottom:20px;flex-wrap:wrap;gap:12px;
+  position:sticky;top:0;z-index:50;
+  padding:8px 0;
+  background:linear-gradient(to bottom,var(--bg-deep) 75%,transparent);
 }
 .topbar h1{font-size:24px;font-weight:900;color:#fff;display:flex;align-items:center;gap:12px}
 .topbar h1 i{color:var(--primary);font-size:22px}
@@ -217,9 +243,9 @@ html[data-theme="light"] .theme-toggle{color:#7c3aed}
 /* CARDS */
 .card{
   background:var(--bg-card);backdrop-filter:blur(20px);
-  border:1px solid var(--glass-border);border-radius:20px;
-  padding:20px;margin-bottom:20px;
-  box-shadow:0 15px 35px rgba(0,0,0,.3);
+  border:1px solid var(--glass-border);border-radius:16px;
+  padding:16px;margin-bottom:16px;
+  box-shadow:0 10px 24px rgba(0,0,0,.18);
 }
 .card-title{
   font-size:15px;font-weight:900;color:#fff;margin-bottom:15px;
@@ -241,7 +267,7 @@ html[data-theme="light"] .theme-toggle{color:#7c3aed}
 }
 .stat-card{
   background:linear-gradient(135deg,rgba(139,92,246,.15),rgba(6,182,212,.08));
-  border:1px solid rgba(139,92,246,.25);border-radius:18px;padding:18px;
+  border:1px solid rgba(139,92,246,.25);border-radius:14px;padding:14px;
 }
 .stat-icon{
   width:42px;height:42px;border-radius:12px;
@@ -481,6 +507,16 @@ input:checked + .slider-sw:before{transform:translateX(22px)}
 }
 
 /* TOAST */
+.page-loading{
+  position:absolute;inset:0;border-radius:16px;
+  background:rgba(9,13,22,.35);backdrop-filter:blur(2px);
+  display:flex;align-items:center;justify-content:center;
+  z-index:20;pointer-events:none;opacity:0;transition:.15s;
+}
+.page-loading.show{opacity:1}
+.page-loading i{font-size:24px;color:var(--primary)}
+#page-main-wrap{position:relative}
+
 .toast{
   position:fixed;bottom:30px;left:50%;
   transform:translateX(-50%) translateY(100px);
@@ -770,7 +806,10 @@ input:checked + .slider-sw:before{transform:translateX(22px)}
 @media(max-width:900px){
   .sidebar{transform:translateX(100%)}
   .sidebar.open{transform:translateX(0)}
-  .main-content{margin-right:0;width:100%;padding:15px}
+  .main-content{margin-right:0;width:100%;padding:12px}
+  .topbar{margin-bottom:12px}
+  .topbar h1{font-size:19px}
+  #activeAreaBadge{display:none}
   .menu-toggle{display:flex;align-items:center;justify-content:center}
   .grid-2,.grid-3{grid-template-columns:1fr}
   .stats-grid{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
@@ -813,6 +852,10 @@ input:checked + .slider-sw:before{transform:translateX(22px)}
 </button>
 </div>
 <nav class="sidebar-nav">
+<div class="nav-search">
+  <i class="fas fa-search"></i>
+  <input id="navSearch" type="search" placeholder="ابحث في الأقسام..." aria-label="البحث في أقسام لوحة التحكم" oninput="filterNavigation(this.value)">
+</div>
 <div class="nav-section-title">الرئيسية</div>
 <div class="nav-item active" data-page="dashboard" onclick="switchPage('dashboard')"><i class="fas fa-chart-line"></i><span>لوحة القيادة</span></div>
 <div class="nav-item" data-page="areas" onclick="switchPage('areas')"><i class="fas fa-map-marked-alt"></i><span>إدارة المناطق</span></div>
@@ -863,6 +906,7 @@ input:checked + .slider-sw:before{transform:translateX(22px)}
 </div>
 </div>
 
+<div class="page-loading" id="pageLoading" aria-hidden="true"><i class="fas fa-circle-notch fa-spin"></i></div>
 <!-- PAGE: Dashboard -->
 <div class="page active" id="page-dashboard">
 <div class="stats-grid">
@@ -1486,6 +1530,33 @@ let editProdImageName = '';
 /* Helper Functions */
 function $id(id){ return document.getElementById(id); }
 
+let pageLoadingTimer;
+function showPageLoading(){
+    const loading = $id('pageLoading');
+    if(!loading) return;
+    loading.classList.add('show');
+    clearTimeout(pageLoadingTimer);
+    pageLoadingTimer = setTimeout(()=>loading.classList.remove('show'), 180);
+}
+
+function filterNavigation(query){
+    const normalized = (query || '').trim().toLowerCase();
+    document.querySelectorAll('.sidebar-nav .nav-item').forEach(item=>{
+        const text = item.textContent.trim().toLowerCase();
+        item.classList.toggle('is-hidden', normalized && !text.includes(normalized));
+    });
+    document.querySelectorAll('.sidebar-nav .nav-section-title').forEach(title=>{
+        if(!normalized){ title.style.display=''; return; }
+        let sibling = title.nextElementSibling;
+        let hasVisible = false;
+        while(sibling && !sibling.classList.contains('nav-section-title')){
+            if(sibling.classList.contains('nav-item') && !sibling.classList.contains('is-hidden')) hasVisible=true;
+            sibling=sibling.nextElementSibling;
+        }
+        title.style.display=hasVisible?'':'none';
+    });
+}
+
 function updateThemeButton(){
     const button = $id('themeToggle');
     if(!button) return;
@@ -1617,6 +1688,7 @@ const pageTitles = {
 };
 
 function switchPage(page){
+    showPageLoading();
     document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
     document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
     const p = $id('page-'+page); if(p) p.classList.add('active');
@@ -3384,9 +3456,11 @@ function loadDashboardStats(){
 /* Window Load */
 window.addEventListener('load', function(){
     updateThemeButton();
-    loadAreas();
-    loadSupportWhatsapp();
-    loadMarketCategoriesGlobal();
+    requestAnimationFrame(()=>{
+        loadAreas();
+        loadSupportWhatsapp();
+        loadMarketCategoriesGlobal();
+    });
 });
 </script>
 </body>
