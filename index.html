@@ -2,14 +2,19 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<title>لوحة تحكم مشوارك | وِدّ</title>
+<title>لوحة تحكم TEER</title>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#8b5cf6">
+<script>
+document.documentElement.dataset.theme =
+  localStorage.getItem('teer_theme') ||
+  (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+</script>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="مشوارك أدمن">
-<meta name="application-name" content="مشوارك أدمن">
+<meta name="apple-mobile-web-app-title" content="إدارة TEER">
+<meta name="application-name" content="إدارة TEER">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="./logo.png">
 <link rel="icon" type="image/png" href="./logo.png">
@@ -29,6 +34,65 @@
   --text-main:#f1f5f9;
   --text-muted:#94a3b8;
   --sidebar-w:260px;
+}
+:root[data-theme="light"]{
+  --bg-deep:#eef2ff;
+  --bg-card:rgba(255,255,255,.92);
+  --glass-border:rgba(71,85,105,.16);
+  --text-main:#1e293b;
+  --text-muted:#64748b;
+}
+html[data-theme="light"] body{
+  background:
+    radial-gradient(circle at 15% 15%,rgba(139,92,246,.12) 0,transparent 45%),
+    radial-gradient(circle at 85% 85%,rgba(6,182,212,.10) 0,transparent 45%),
+    #eef2ff;
+}
+html[data-theme="light"] .sidebar{
+  background:linear-gradient(180deg,rgba(255,255,255,.98),rgba(248,250,252,.98));
+  border-left-color:var(--glass-border);
+}
+html[data-theme="light"] .topbar h1,
+html[data-theme="light"] .card-title,
+html[data-theme="light"] .stat-value,
+html[data-theme="light"] .center-modal-title,
+html[data-theme="light"] #confirmTitle,
+html[data-theme="light"] .data-table td,
+html[data-theme="light"] .data-table .driver-name{
+  color:#1e293b;
+}
+html[data-theme="light"] .nav-item:hover,
+html[data-theme="light"] .nav-item.active{
+  color:#4c1d95;
+}
+html[data-theme="light"] input,
+html[data-theme="light"] select,
+html[data-theme="light"] textarea,
+html[data-theme="light"] .area-trigger,
+html[data-theme="light"] .toggle-row,
+html[data-theme="light"] .data-table th,
+html[data-theme="light"] .toast,
+html[data-theme="light"] .center-modal,
+html[data-theme="light"] .menu-toggle{
+  background:rgba(248,250,252,.95);
+  color:#1e293b;
+}
+html[data-theme="light"] select option{
+  background:#fff;
+  color:#1e293b;
+}
+html[data-theme="light"] .toggle-label,
+html[data-theme="light"] label.field-label,
+html[data-theme="light"] #confirmMessage{
+  color:#334155;
+}
+html[data-theme="light"] .card,
+html[data-theme="light"] .center-modal,
+html[data-theme="light"] .toast{
+  box-shadow:0 12px 30px rgba(15,23,42,.12);
+}
+html[data-theme="light"] .modal-overlay{
+  background:rgba(15,23,42,.38);
 }
 *{box-sizing:border-box;margin:0;padding:0;font-family:'Cairo',sans-serif;-webkit-tap-highlight-color:transparent}
 body{
@@ -132,6 +196,16 @@ body{
 }
 .topbar h1{font-size:24px;font-weight:900;color:#fff;display:flex;align-items:center;gap:12px}
 .topbar h1 i{color:var(--primary);font-size:22px}
+.topbar-actions{display:flex;align-items:center;gap:10px}
+.theme-toggle{
+  width:42px;height:42px;border-radius:12px;cursor:pointer;
+  border:1px solid var(--glass-border);background:var(--bg-card);
+  color:#fbbf24;font-size:17px;display:flex;align-items:center;
+  justify-content:center;transition:.2s;
+  box-shadow:0 8px 20px rgba(15,23,42,.12);
+}
+.theme-toggle:hover{transform:translateY(-2px);border-color:var(--primary)}
+html[data-theme="light"] .theme-toggle{color:#7c3aed}
 .menu-toggle{
   display:none;background:var(--bg-card);border:1px solid var(--glass-border);
   color:#fff;width:42px;height:42px;border-radius:12px;cursor:pointer;font-size:18px;
@@ -709,7 +783,7 @@ input:checked + .slider-sw:before{transform:translateX(22px)}
 <!-- INSTALL BANNER -->
 <div class="install-banner-top" id="installBanner">
     <div class="install-banner-inner">
-        <img src="./logo.png" alt="مشوارك" class="install-banner-icon">
+        <img src="./logo.png" alt="TEER" class="install-banner-icon">
         <div class="install-banner-text">
             <div class="install-banner-title">📱 ثبّت لوحة التحكم</div>
             <div class="install-banner-sub">افتحها بضغطة واحدة من الشاشة</div>
@@ -728,8 +802,8 @@ input:checked + .slider-sw:before{transform:translateX(22px)}
 <div class="app-layout">
 <aside class="sidebar" id="sidebar">
 <div class="sidebar-header">
-<div class="sidebar-logo"><img src="./logo.png" alt="مشوارك" onerror="this.style.display='none';this.parentElement.innerHTML='<i class=\'fas fa-network-wired\'></i>'"></div>
-<div class="sidebar-title">مشوارك<small>لوحة التحكم المركزية</small></div>
+<div class="sidebar-logo"><img src="./logo.png" alt="TEER" onerror="this.style.display='none';this.parentElement.innerHTML='<i class=\'fas fa-network-wired\'></i>'"></div>
+<div class="sidebar-title">TEER<small>لوحة التحكم المركزية</small></div>
 </div>
 <div class="sidebar-area-selector">
 <label>📍 المنطقة النشطة</label>
@@ -782,6 +856,9 @@ input:checked + .slider-sw:before{transform:translateX(22px)}
 <h1 id="pageTitle"><i class="fas fa-chart-line"></i> لوحة القيادة</h1>
 </div>
 <div class="topbar-actions">
+<button class="theme-toggle" id="themeToggle" type="button" onclick="toggleTheme()" aria-label="تغيير الوضع الليلي والنهاري" title="تغيير الوضع الليلي والنهاري">
+  <i class="fas fa-moon"></i>
+</button>
 <span id="activeAreaBadge" style="background:rgba(139,92,246,.15);color:#a78bfa;padding:8px 15px;border-radius:10px;font-size:12px;font-weight:700;border:1px solid rgba(139,92,246,.3)"><i class="fas fa-map-marker-alt"></i> لم يتم اختيار منطقة</span>
 </div>
 </div>
@@ -1372,7 +1449,7 @@ input:checked + .slider-sw:before{transform:translateX(22px)}
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
 <script src="products.js"></script><script>
 /* ═══════════════════════════════════════════════════════════
-   مشوارك - لوحة التحكم
+   TEER - لوحة التحكم
    المنتجات: نسخ تلقائي لكل المناطق عند الإضافة
    + مزامنة شاملة + رفع الصور
    ═══════════════════════════════════════════════════════════ */
@@ -1408,6 +1485,26 @@ let editProdImageName = '';
 
 /* Helper Functions */
 function $id(id){ return document.getElementById(id); }
+
+function updateThemeButton(){
+    const button = $id('themeToggle');
+    if(!button) return;
+    const light = document.documentElement.dataset.theme === 'light';
+    button.innerHTML = `<i class="fas ${light ? 'fa-moon' : 'fa-sun'}"></i>`;
+    button.setAttribute('aria-label', light ? 'التبديل إلى الوضع الليلي' : 'التبديل إلى الوضع النهاري');
+    button.title = light ? 'الوضع الليلي' : 'الوضع النهاري';
+    const themeMeta = document.querySelector('meta[name="theme-color"]');
+    if(themeMeta) themeMeta.content = light ? '#eef2ff' : '#090d16';
+}
+
+function toggleTheme(){
+    const html = document.documentElement;
+    const nextTheme = html.dataset.theme === 'light' ? 'dark' : 'light';
+    html.dataset.theme = nextTheme;
+    localStorage.setItem('teer_theme', nextTheme);
+    updateThemeButton();
+    showToast(nextTheme === 'light' ? 'تم تفعيل الوضع النهاري' : 'تم تفعيل الوضع الليلي', 'success');
+}
 
 let toastTimer;
 function showToast(msg, type='info'){
@@ -3286,6 +3383,7 @@ function loadDashboardStats(){
 
 /* Window Load */
 window.addEventListener('load', function(){
+    updateThemeButton();
     loadAreas();
     loadSupportWhatsapp();
     loadMarketCategoriesGlobal();

@@ -1,7 +1,7 @@
 {
-    "name": "مشوارك أدمن - لوحة التحكم",
-    "short_name": "مشوارك أدمن",
-    "description": "لوحة تحكم مشوارك - إدارة الطلبات والعملاء والسائقين",
+    "name": "إدارة TEER",
+    "short_name": "TEER",
+    "description": "لوحة تحكم TEER - إدارة الطلبات والعملاء والسائقين",
     "start_url": "./index.html",
     "scope": "./",
     "display": "standalone",

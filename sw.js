@@ -1,12 +1,13 @@
 /* ═══════════════════════════════════════════════════════════
-   مشوارك أدمن - Service Worker
+   إدارة TEER - Service Worker
    يشتغل offline + يسرّع التحميل
    ═══════════════════════════════════════════════════════════ */
 
-const CACHE_NAME = 'mishwarak-admin-v1';
+const CACHE_NAME = 'teer-admin-v2';
 const CACHE_FILES = [
     './',
     './index.html',
+    './offline.html',
     './logo.png',
     './manifest.json'
 ];
@@ -106,7 +107,9 @@ self.addEventListener('fetch', (event) => {
                 if (event.request.mode === 'navigate' ||
                     (event.request.method === 'GET' &&
                      event.request.headers.get('accept')?.includes('text/html'))) {
-                    return caches.match('./index.html');
+                    return caches.match('./offline.html').then((offlineResponse) => {
+                        return offlineResponse || caches.match('./index.html');
+                    });
                 }
             });
         })
@@ -129,7 +132,7 @@ self.addEventListener('message', (event) => {
 /* ─── PUSH NOTIFICATIONS (اختياري - لو عايز تستخدمه مستقبلاً) ─── */
 self.addEventListener('push', (event) => {
     const data = event.data ? event.data.json() : {};
-    const title = data.title || 'مشوارك أدمن';
+    const title = data.title || 'إدارة TEER';
     const options = {
         body: data.body || 'طلب جديد وصل!',
         icon: './logo.png',
