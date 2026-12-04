@@ -1,0 +1,63 @@
+{
+  "name": "teer-control",
+  "version": "1.0.0",
+  "description": "تطبيق سطح مكتب تحكم TEER",
+  "main": "main.js",
+  "author": "11xO",
+  "license": "UNLICENSED",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder --win",
+    "build:portable": "electron-builder --win portable",
+    "build:installer": "electron-builder --win nsis"
+  },
+  "build": {
+    "appId": "com.teer.control",
+    "productName": "تحكم TEER",
+    "copyright": "Copyright 2026 11xO",
+    "asar": true,
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "index.html",
+      "products.js",
+      "logo.png",
+      "manifest.json",
+      "offline.html",
+      "sw.js"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "logo.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "تحكم TEER"
+    },
+    "portable": {
+      "artifactName": "TEER-Control-Portable.exe"
+    }
+  },
+  "devDependencies": {
+    "electron": "^45.6.1",
+    "electron-builder": "^26.18.0"
+  }
+}
