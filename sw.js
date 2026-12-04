@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════
-   إدارة TEER - Service Worker
+   تحكم TEER - Service Worker
    يشتغل offline + يسرّع التحميل
    ═══════════════════════════════════════════════════════════ */
 
@@ -132,7 +132,7 @@ self.addEventListener('message', (event) => {
 /* ─── PUSH NOTIFICATIONS (اختياري - لو عايز تستخدمه مستقبلاً) ─── */
 self.addEventListener('push', (event) => {
     const data = event.data ? event.data.json() : {};
-    const title = data.title || 'إدارة TEER';
+    const title = data.title || 'تحكم TEER';
     const options = {
         body: data.body || 'طلب جديد وصل!',
         icon: './logo.png',

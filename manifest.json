@@ -1,6 +1,6 @@
 {
-    "name": "إدارة TEER",
-    "short_name": "TEER",
+    "name": "تحكم TEER",
+    "short_name": "تحكم TEER",
     "description": "لوحة تحكم TEER - إدارة الطلبات والعملاء والسائقين",
     "start_url": "./index.html",
     "scope": "./",
