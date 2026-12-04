@@ -3,7 +3,7 @@
    يشتغل offline + يسرّع التحميل
    ═══════════════════════════════════════════════════════════ */
 
-const CACHE_NAME = 'teer-admin-v3';
+const CACHE_NAME = 'teer-admin-v4';
 const CACHE_FILES = [
     './',
     './index.html',

@@ -334,6 +334,23 @@ input:checked + .slider-sw:before{transform:translateX(22px)}
 /* TABLES */
 .table-wrap{overflow-x:auto;border-radius:14px;border:1px solid var(--glass-border)}
 .data-table{width:100%;border-collapse:collapse;font-size:12.5px;min-width:1000px}
+.data-table tbody tr.order-row{cursor:pointer}
+.data-table tbody tr.order-row:hover td{background:rgba(139,92,246,.12)}
+.order-details-grid{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px
+}
+.order-detail-item{
+  background:rgba(10,15,28,.55);border:1px solid var(--glass-border);
+  border-radius:12px;padding:12px;min-width:0
+}
+.order-detail-item.full{grid-column:1/-1}
+.order-detail-label{display:block;font-size:10px;color:var(--text-muted);margin-bottom:5px}
+.order-detail-value{font-size:13px;font-weight:800;color:#fff;word-break:break-word}
+@media(max-width:600px){
+  .order-details-grid{grid-template-columns:1fr}
+  .order-detail-item.full{grid-column:auto}
+  .center-modal{width:calc(100% - 24px);max-height:88vh}
+}
 .data-table th{
   background:rgba(10,15,28,.9);color:var(--text-muted);font-weight:700;
   padding:12px 8px;text-align:center;font-size:11px;
@@ -1407,6 +1424,17 @@ input:checked + .slider-sw:before{transform:translateX(22px)}
 </div>
 </div>
 
+<!-- Order Details Modal -->
+<div class="modal-overlay" id="orderDetailsOverlay" onclick="closeOrderDetails()"></div>
+<div class="center-modal" id="orderDetailsModal" style="max-width:620px">
+<div class="center-modal-header">
+<div class="center-modal-icon" style="background:linear-gradient(135deg,#8b5cf6,#06b6d4)"><i class="fas fa-receipt"></i></div>
+<div><div class="center-modal-title">تفاصيل الطلب</div><div class="center-modal-sub" id="orderDetailsSub">بيانات الطلب الكاملة</div></div>
+<button class="center-modal-close" onclick="closeOrderDetails()" aria-label="إغلاق"><i class="fas fa-times"></i></button>
+</div>
+<div class="center-modal-body" id="orderDetailsBody"></div>
+</div>
+
 <!-- Confirm Modal -->
 <div class="modal-overlay" id="confirmOverlay" onclick="closeConfirm()"></div>
 <div class="center-modal" id="confirmModal" style="max-width:420px;padding:25px 20px;text-align:center">
@@ -1555,6 +1583,80 @@ function filterNavigation(query){
         }
         title.style.display=hasVisible?'':'none';
     });
+}
+
+function escapeHtml(value){
+    return String(value ?? '')
+        .replaceAll('&','&amp;')
+        .replaceAll('<','&lt;')
+        .replaceAll('>','&gt;')
+        .replaceAll('"','&quot;')
+        .replaceAll("'",'&#039;');
+}
+
+function getOrderTimestamp(order){
+    const candidates = [order.time, order.createdAt, order.createdTime, order.timestamp, order.completedAt, order.acceptedAt];
+    for(const value of candidates){
+        if(typeof value==='number') return value;
+        if(typeof value==='string'){
+            const numeric = Number(value);
+            if(Number.isFinite(numeric)) return numeric;
+            const parsed = Date.parse(value);
+            if(Number.isFinite(parsed)) return parsed;
+        }
+    }
+    return 0;
+}
+
+function formatOrderDate(order){
+    const timestamp = getOrderTimestamp(order);
+    if(!timestamp) return 'غير متوفر';
+    const date = new Date(timestamp);
+    if(Number.isNaN(date.getTime())) return 'غير متوفر';
+    return date.toLocaleString('ar-EG',{year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});
+}
+
+function getOrderStatus(order){
+    const status = order.status||'';
+    if(status==='ready_for_driver') return ['انتظار مندوب','#38bdf8'];
+    if(status==='active') return ['جاري التنفيذ','#a78bfa'];
+    if(status==='completed') return ['مكتمل','#10b981'];
+    if(status==='assigned') return ['معيّن للسائق','#f59e0b'];
+    if(status==='archived') return ['مؤرشف','#94a3b8'];
+    return [status||'غير محدد','#94a3b8'];
+}
+
+let dailyOrdersCache = {};
+
+function closeOrderDetails(){
+    $id('orderDetailsOverlay')?.classList.remove('show');
+    $id('orderDetailsModal')?.classList.remove('show');
+}
+
+function showOrderDetails(orderId){
+    const order = dailyOrdersCache[orderId];
+    if(!order){
+        showToast('تعذر تحميل تفاصيل الطلب', 'error');
+        return;
+    }
+    const status = getOrderStatus(order);
+    const detail = (label, value, full=false) =>
+        `<div class="order-detail-item${full?' full':''}"><span class="order-detail-label">${escapeHtml(label)}</span><span class="order-detail-value">${escapeHtml(value||'غير متوفر')}</span></div>`;
+    $id('orderDetailsSub').innerText = `رقم الطلب: ${orderId}`;
+    $id('orderDetailsBody').innerHTML = `<div class="order-details-grid">
+        ${detail('العميل',order.customerName||order.name)}
+        ${detail('رقم الهاتف',order.customerPhone||order.phone)}
+        ${detail('نوع الطلب',order.type)}
+        ${detail('السعر',`${Number(order.price)||0} ج`)}
+        ${detail('الحالة',status[0])}
+        ${detail('التاريخ والوقت',formatOrderDate(order))}
+        ${detail('السائق',order.assignedDriverName||order.driverName||order.driverPhone)}
+        ${detail('المنطقة',order.customerArea||order.area||activeArea)}
+        ${detail('تفاصيل الطلب',order.details||order.description||order.note, true)}
+        ${detail('الوجهة',order.to||order.destination, true)}
+    </div>`;
+    $id('orderDetailsOverlay')?.classList.add('show');
+    $id('orderDetailsModal')?.classList.add('show');
 }
 
 function updateThemeButton(){
@@ -3329,26 +3431,26 @@ function settleDriver(driverKey){
 function loadDailyOrders(){
     if(!activeArea) return;
     db.ref('orders').on('value', snap=>{
-        let html = '';
+        const orders = [];
         snap.forEach(c=>{
-            const o = c.val(), id = c.key;
-            if(o.customerArea===activeArea && o.status!=='archived' && !o.isShipping){
-                let statusColor = '#f59e0b';
-                if(o.status==='ready_for_driver') statusColor = '#38bdf8';
-                else if(o.status==='active') statusColor = '#a78bfa';
-                else if(o.status==='completed') statusColor = '#10b981';
-                const statusText = o.status==='ready_for_driver' ? 'انتظار مندوب'
-                                 : o.status==='active' ? 'جاري التنفيذ'
-                                 : o.status==='completed' ? 'مكتمل' : o.status;
-                html += `<tr>
-                    <td><b>${o.type}</b></td>
-                    <td>${o.customerName||o.name||'عميل'}</td>
-                    <td style="font-size:11px;color:#94a3b8">${o.details||o.to||'مشوار'}</td>
-                    <td style="color:#10b981;font-weight:700">${o.price||0} ج</td>
-                    <td><span style="color:${statusColor};font-weight:700;font-size:11px">${statusText}</span></td>
-                    <td><button class="del-btn" onclick="db.ref('orders/${id}').remove()"><i class="fas fa-trash"></i></button></td>
-                </tr>`;
+            const order = c.val();
+            if(order?.customerArea===activeArea && order.status!=='archived' && !order.isShipping){
+                orders.push({id:c.key,...order});
             }
+        });
+        orders.sort((a,b)=>getOrderTimestamp(b)-getOrderTimestamp(a));
+        dailyOrdersCache = Object.fromEntries(orders.map(order=>[order.id,order]));
+        let html = '';
+        orders.forEach(o=>{
+            const status = getOrderStatus(o);
+            html += `<tr class="order-row" onclick="showOrderDetails('${escapeHtml(o.id)}')">
+                    <td><b>${escapeHtml(o.type||'طلب')}</b></td>
+                    <td>${escapeHtml(o.customerName||o.name||'عميل')}</td>
+                    <td style="font-size:11px;color:#94a3b8">${escapeHtml(o.details||o.to||'مشوار')}</td>
+                    <td style="color:#10b981;font-weight:700">${escapeHtml(o.price||0)} ج</td>
+                    <td><span style="color:${status[1]};font-weight:700;font-size:11px">${escapeHtml(status[0])}</span></td>
+                    <td><button class="del-btn" type="button" onclick="event.stopPropagation(); showConfirm('fa-trash','حذف الطلب','هل أنت متأكد من حذف هذا الطلب؟',()=>db.ref('orders/${escapeHtml(o.id)}').remove())"><i class="fas fa-trash"></i></button></td>
+                </tr>`;
         });
         const tbody = $id('dailyOrdersTableBody');
         if(tbody) tbody.innerHTML = html || '<tr><td colspan="6" class="empty-state">لا توجد طلبات</td></tr>';
@@ -3410,11 +3512,14 @@ function loadDashboardStats(){
         let recentCount = 0;
         const allOrders = [];
         snap.forEach(c=>allOrders.push({ id:c.key, ...c.val() }));
-        allOrders.reverse();
+        allOrders.sort((a,b)=>getOrderTimestamp(b)-getOrderTimestamp(a));
+        allOrders.forEach(order=>{
+            if(order.status!=='archived') dailyOrdersCache[order.id]=order;
+        });
         allOrders.forEach(o=>{
             if(o.customerArea !== activeArea) return;
             if(o.status==='archived') return;
-            if(o.time >= todayTime) todayOrders++;
+            if(getOrderTimestamp(o) >= todayTime) todayOrders++;
             if(o.status==='completed'){ completed++; }
             if(o.isShipping && (o.shipStatus==='pending' || o.shipStatus==='in_transit' || o.shipStatus==='out_for_delivery' || o.shipStatus==='picked_up' || o.status==='assigned' || o.status==='active')) activeShipments++;
             const type = (o.type||'').trim();
@@ -3422,17 +3527,12 @@ function loadDashboardStats(){
             if(type.includes('ماركت')) marketOrders++;
             if(type.includes('مشوار')) tripOrders++;
             if(recentCount < 5){
-                const statusColor = o.status==='completed' ? '#10b981'
-                                  : o.status==='active' ? '#a78bfa' : '#38bdf8';
-                const statusText = o.status==='ready_for_driver' ? 'انتظار'
-                                 : o.status==='active' ? 'جاري'
-                                 : o.status==='completed' ? 'مكتمل'
-                                 : o.status==='assigned' ? 'معيّن' : o.status;
-                recentHtml += `<tr>
-                    <td>${o.customerName||o.name||'عميل'}</td>
-                    <td>${o.type}</td>
-                    <td style="color:#10b981;font-weight:700">${o.price||0} ج</td>
-                    <td><span style="color:${statusColor};font-weight:700;font-size:11px">${statusText}</span></td>
+                const status = getOrderStatus(o);
+                recentHtml += `<tr class="order-row" onclick="showOrderDetails('${escapeHtml(o.id)}')">
+                    <td>${escapeHtml(o.customerName||o.name||'عميل')}</td>
+                    <td>${escapeHtml(o.type||'طلب')}</td>
+                    <td style="color:#10b981;font-weight:700">${escapeHtml(o.price||0)} ج</td>
+                    <td><span style="color:${status[1]};font-weight:700;font-size:11px">${escapeHtml(status[0])}</span></td>
                 </tr>`;
                 recentCount++;
             }
